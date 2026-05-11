@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "329431956778",
+    "project_id": "shop-app-4a7f5",
+    "storage_bucket": "shop-app-4a7f5.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:329431956778:android:2f0b4f65bea5704fd9b253",
+        "android_client_info": {
+          "package_name": "com.example.apple_mobile"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "329431956778-ln4kcadmuo551pqamila37h5fkcglqg9.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBDxxUDZfFMF9ceXbZTEkPMkxzVyrJJakI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "329431956778-ln4kcadmuo551pqamila37h5fkcglqg9.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
