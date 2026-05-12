@@ -10,42 +10,30 @@ class OrderTrackingScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('تتبع الطلب'),
-        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(CupertinoIcons.back),
+          onPressed: () => Navigator.pop(context),
+        ),
       ),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(25),
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 25),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             // Order ID Card
-            Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: AppColors.primary.withOpacity(0.05),
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.primary.withOpacity(0.1)),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    orderId,
-                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.primary),
-                  ),
-                  const Text(
-                    'رقم الطلب',
-                    style: TextStyle(fontSize: 16, color: AppColors.textSecondary),
-                  ),
-                ],
-              ),
-            ),
+            _buildOrderIdCard(),
             const SizedBox(height: 40),
             
-            const Text(
-              'حالة الطلب',
-              style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+            const Padding(
+              padding: EdgeInsets.only(right: 5),
+              child: Text(
+                'حالة الطلب',
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+              ),
             ),
             const SizedBox(height: 30),
 
@@ -68,7 +56,7 @@ class OrderTrackingScreen extends StatelessWidget {
             _buildStatusLine(false),
             _buildStatusItem(
               title: 'تم الشحن',
-              subtitle: 'طلبك في الطريق إليك مع شركة الشحن',
+              subtitle: 'طلبك في الطريق إليك',
               time: '--:--',
               isCompleted: false,
               isCurrent: false,
@@ -84,54 +72,88 @@ class OrderTrackingScreen extends StatelessWidget {
 
             const SizedBox(height: 50),
             
-            // Map/Delivery Info Placeholder
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 15,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  const Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          Text('أحمد محمد', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                          Text('مندوب التوصيل', style: TextStyle(color: AppColors.textSecondary, fontSize: 14)),
-                        ],
-                      ),
-                      SizedBox(width: 15),
-                      CircleAvatar(
-                        radius: 25,
-                        backgroundColor: AppColors.lightGray,
-                        child: Icon(CupertinoIcons.person_fill, color: AppColors.textSecondary),
-                      ),
-                    ],
-                  ),
-                  const Divider(height: 30),
-                  Row(
-                    children: [
-                      _buildActionBtn(CupertinoIcons.chat_bubble_fill, 'محادثة'),
-                      const SizedBox(width: 15),
-                      _buildActionBtn(CupertinoIcons.phone_fill, 'اتصال'),
-                    ],
-                  ),
-                ],
-              ),
-            ),
+            // Delivery Info Card
+            _buildDeliveryCard(),
+            const SizedBox(height: 100),
           ],
         ),
+      ),
+    );
+  }
+
+  Widget _buildOrderIdCard() {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 20, offset: const Offset(0, 8)),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Text(
+            '#${orderId.substring(0, 12).toUpperCase()}',
+            style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17, color: AppColors.primaryBlue),
+          ),
+          const Text(
+            'رقم الطلب',
+            style: TextStyle(fontSize: 16, color: AppColors.textSecondary, fontWeight: FontWeight.w600),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDeliveryCard() {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 25, offset: const Offset(0, 10)),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              const Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text('أحمد محمد', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
+                  Text('مندوب التوصيل', style: TextStyle(color: AppColors.textSecondary, fontSize: 14, fontWeight: FontWeight.w500)),
+                ],
+              ),
+              const SizedBox(width: 16),
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: AppColors.background,
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: const Icon(CupertinoIcons.person_fill, color: AppColors.secondaryGray, size: 28),
+              ),
+            ],
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 20),
+            child: Divider(height: 1, color: AppColors.lightGray),
+          ),
+          Row(
+            children: [
+              _buildActionBtn(CupertinoIcons.chat_bubble_fill, 'محادثة'),
+              const SizedBox(width: 15),
+              _buildActionBtn(CupertinoIcons.phone_fill, 'اتصال'),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -143,10 +165,23 @@ class OrderTrackingScreen extends StatelessWidget {
     required bool isCompleted,
     required bool isCurrent,
   }) {
+    final activeColor = AppColors.primaryBlue;
+    final inactiveColor = AppColors.divider;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(time, style: TextStyle(color: isCompleted ? AppColors.textSecondary : Colors.grey[300])),
+        SizedBox(
+          width: 60,
+          child: Text(
+            time,
+            style: TextStyle(
+              color: isCompleted ? AppColors.textSecondary : AppColors.textTertiary,
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
         const Spacer(),
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
@@ -154,16 +189,18 @@ class OrderTrackingScreen extends StatelessWidget {
             Text(
               title,
               style: TextStyle(
-                fontWeight: FontWeight.bold,
+                fontWeight: FontWeight.w800,
                 fontSize: 16,
-                color: isCompleted ? AppColors.textPrimary : Colors.grey[400],
+                color: isCompleted ? AppColors.textPrimary : AppColors.textTertiary,
               ),
             ),
+            const SizedBox(height: 4),
             Text(
               subtitle,
               style: TextStyle(
-                color: isCompleted ? AppColors.textSecondary : Colors.grey[300],
+                color: isCompleted ? AppColors.textSecondary : AppColors.textTertiary,
                 fontSize: 13,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ],
@@ -174,15 +211,15 @@ class OrderTrackingScreen extends StatelessWidget {
           height: 24,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: isCurrent ? AppColors.primary : (isCompleted ? AppColors.primary : Colors.transparent),
+            color: isCurrent ? activeColor : (isCompleted ? activeColor : Colors.transparent),
             border: Border.all(
-              color: isCompleted ? AppColors.primary : (Colors.grey[300]!),
+              color: isCompleted ? activeColor : inactiveColor,
               width: 2,
             ),
           ),
           child: isCompleted && !isCurrent
-              ? const Icon(Icons.check, size: 16, color: Colors.white)
-              : null,
+              ? const Icon(Icons.check, size: 14, color: Colors.white)
+              : (isCurrent ? Center(child: Container(width: 8, height: 8, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle))) : null),
         ),
       ],
     );
@@ -190,10 +227,13 @@ class OrderTrackingScreen extends StatelessWidget {
 
   Widget _buildStatusLine(bool isCompleted) {
     return Container(
-      margin: const EdgeInsets.only(right: 11, top: 5, bottom: 5),
+      margin: const EdgeInsets.only(right: 11, top: 4, bottom: 4),
       width: 2,
-      height: 40,
-      color: isCompleted ? AppColors.primary : Colors.grey[200],
+      height: 35,
+      decoration: BoxDecoration(
+        color: isCompleted ? AppColors.primaryBlue : AppColors.divider,
+        borderRadius: BorderRadius.circular(1),
+      ),
     );
   }
 
@@ -204,9 +244,9 @@ class OrderTrackingScreen extends StatelessWidget {
         icon: Icon(icon, size: 18),
         label: Text(label),
         style: OutlinedButton.styleFrom(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          side: BorderSide(color: Colors.grey[200]!),
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          side: const BorderSide(color: AppColors.divider),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
       ),
     );

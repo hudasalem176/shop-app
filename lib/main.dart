@@ -7,6 +7,7 @@ import 'screens/main_navigation/main_navigation_screen.dart';
 
 import 'package:provider/provider.dart';
 import 'providers/cart_provider.dart';
+import 'providers/navigation_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'firebase_options.dart';
@@ -33,6 +34,7 @@ void main() async {
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => CartProvider()),
+        ChangeNotifierProvider(create: (_) => NavigationProvider()),
       ],
       child: AppleStoreApp(
         initialIsLoggedIn: isLoggedIn,

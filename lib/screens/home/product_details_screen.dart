@@ -46,8 +46,8 @@ class ProductDetailsScreen extends StatelessWidget {
             flexibleSpace: FlexibleSpaceBar(
               background: Hero(
                 tag: 'product-${product.id}',
-                child: Image.network(
-                  product.imageUrl,
+                child: Image.asset(
+                  'assets/${(product.id.hashCode % 8) + 1}.jpg',
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) => Container(
                     color: AppColors.lightGray,

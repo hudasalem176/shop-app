@@ -4,7 +4,7 @@ import '../../core/theme/colors.dart';
 import '../../services/order_service.dart';
 import '../../models/order_model.dart';
 import '../orders/order_tracking_screen.dart';
-import 'package:intl/intl.dart'; // Add intl for date formatting
+import 'package:intl/intl.dart';
 
 class OrdersScreen extends StatelessWidget {
   const OrdersScreen({super.key});
@@ -14,15 +14,15 @@ class OrdersScreen extends StatelessWidget {
     final orderService = OrderService();
 
     return Scaffold(
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('طلباتي'),
-        centerTitle: true,
       ),
       body: StreamBuilder<List<OrderModel>>(
         stream: orderService.getUserOrders(),
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return const Center(child: CupertinoActivityIndicator());
           }
           if (!snapshot.hasData || snapshot.data!.isEmpty) {
             return _buildEmptyOrders();
@@ -33,39 +33,24 @@ class OrdersScreen extends StatelessWidget {
           final previousOrders = orders.where((o) => o.status == 'تم التوصيل').toList();
 
           return ListView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 25),
+            physics: const BouncingScrollPhysics(),
             children: [
               if (activeOrders.isNotEmpty) ...[
-                const Text(
-                  'طلبات نشطة',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.right,
-                ),
-                const SizedBox(height: 15),
+                _buildSectionHeader('طلبات نشطة'),
                 ...activeOrders.map((order) => _buildOrderItem(
                       context,
-                      id: order.id,
-                      date: DateFormat('d MMMM yyyy', 'ar').format(order.date),
-                      status: order.status,
-                      price: '${order.totalAmount} ر.س',
-                      statusColor: AppColors.primary,
+                      order: order,
+                      statusColor: AppColors.primaryBlue,
                     )),
               ],
               if (previousOrders.isNotEmpty) ...[
-                const SizedBox(height: 30),
-                const Text(
-                  'الطلبات السابقة',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                  textAlign: TextAlign.right,
-                ),
                 const SizedBox(height: 15),
+                _buildSectionHeader('الطلبات السابقة'),
                 ...previousOrders.map((order) => _buildOrderItem(
                       context,
-                      id: order.id,
-                      date: DateFormat('d MMMM yyyy', 'ar').format(order.date),
-                      status: order.status,
-                      price: '${order.totalAmount} ر.س',
-                      statusColor: Colors.green,
+                      order: order,
+                      statusColor: AppColors.green,
                     )),
               ],
             ],
@@ -75,16 +60,42 @@ class OrdersScreen extends StatelessWidget {
     );
   }
 
+  Widget _buildSectionHeader(String title) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(0, 0, 5, 18),
+      child: Text(
+        title,
+        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+        textAlign: TextAlign.right,
+      ),
+    );
+  }
+
   Widget _buildEmptyOrders() {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(CupertinoIcons.square_list, size: 80, color: Colors.grey.withOpacity(0.3)),
-          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.all(30),
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 30),
+              ],
+            ),
+            child: const Icon(CupertinoIcons.square_list, size: 70, color: AppColors.textTertiary),
+          ),
+          const SizedBox(height: 25),
           const Text(
             'لا توجد طلبات بعد',
-            style: TextStyle(fontSize: 20, color: Colors.grey),
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.textPrimary),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'ستظهر طلباتك هنا بمجرد إتمامها',
+            style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
           ),
         ],
       ),
@@ -93,30 +104,29 @@ class OrdersScreen extends StatelessWidget {
 
   Widget _buildOrderItem(
     BuildContext context, {
-    required String id,
-    required String date,
-    required String status,
-    required String price,
+    required OrderModel order,
     required Color statusColor,
   }) {
+    final dateStr = DateFormat('d MMMM yyyy', 'ar').format(order.date);
+    
     return GestureDetector(
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => OrderTrackingScreen(orderId: id)),
+          MaterialPageRoute(builder: (context) => OrderTrackingScreen(orderId: order.id)),
         );
       },
       child: Container(
         margin: const EdgeInsets.only(bottom: 20),
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.04),
-              blurRadius: 15,
-              offset: const Offset(0, 5),
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 20,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
@@ -124,27 +134,27 @@ class OrdersScreen extends StatelessWidget {
           children: [
             Row(
               children: [
-                // Product Icon / Thumb
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: AppColors.background,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(16),
                   ),
-                  child: const Icon(CupertinoIcons.cube_box, color: AppColors.textSecondary, size: 24),
+                  child: const Icon(CupertinoIcons.cube_box, color: AppColors.black, size: 22),
                 ),
-                const SizedBox(width: 15),
+                const SizedBox(width: 16),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.end,
                     children: [
                       Text(
-                        id,
-                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                        'طلب #${order.id.substring(0, 8).toUpperCase()}',
+                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
                       ),
+                      const SizedBox(height: 4),
                       Text(
-                        date,
-                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 13),
+                        dateStr,
+                        style: const TextStyle(color: AppColors.textSecondary, fontSize: 13, fontWeight: FontWeight.w500),
                       ),
                     ],
                   ),
@@ -152,31 +162,31 @@ class OrdersScreen extends StatelessWidget {
               ],
             ),
             const Padding(
-              padding: EdgeInsets.symmetric(vertical: 15),
+              padding: EdgeInsets.symmetric(vertical: 18),
               child: Divider(height: 1, color: AppColors.lightGray),
             ),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  price,
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.primary),
+                  '${order.totalAmount} ر.س',
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18, color: AppColors.primaryBlue),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
-                    color: statusColor.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(10),
+                    color: statusColor.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        status,
-                        style: TextStyle(color: statusColor, fontWeight: FontWeight.bold, fontSize: 12),
+                        order.status,
+                        style: TextStyle(color: statusColor, fontWeight: FontWeight.w700, fontSize: 13),
                       ),
-                      const SizedBox(width: 6),
-                      Icon(CupertinoIcons.circle_fill, size: 8, color: statusColor),
+                      const SizedBox(width: 8),
+                      Icon(CupertinoIcons.circle_fill, size: 7, color: statusColor),
                     ],
                   ),
                 ),

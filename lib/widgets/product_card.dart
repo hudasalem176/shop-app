@@ -18,19 +18,22 @@ class ProductCard extends StatelessWidget {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(
-            builder: (context) => ProductDetailsScreen(product: product),
+          PageRouteBuilder(
+            pageBuilder: (context, animation, secondaryAnimation) => ProductDetailsScreen(product: product),
+            transitionsBuilder: (context, animation, secondaryAnimation, child) {
+              return FadeTransition(opacity: animation, child: child);
+            },
           ),
         );
       },
       child: Container(
         decoration: BoxDecoration(
-          color: AppColors.white,
-          borderRadius: BorderRadius.circular(20),
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(24),
           boxShadow: [
             BoxShadow(
-              color: AppColors.black.withOpacity(0.04),
-              blurRadius: 15,
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 20,
               offset: const Offset(0, 8),
             ),
           ],
@@ -44,9 +47,9 @@ class ProductCard extends StatelessWidget {
                   Hero(
                     tag: 'product-${product.id}',
                     child: ClipRRect(
-                      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-                      child: Image.network(
-                        product.imageUrl,
+                      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                      child: Image.asset(
+                        'assets/${(product.id.hashCode % 8) + 1}.jpg',
                         width: double.infinity,
                         height: double.infinity,
                         fit: BoxFit.cover,
@@ -58,33 +61,32 @@ class ProductCard extends StatelessWidget {
                     ),
                   ),
                   Positioned(
-                    top: 10,
-                    left: 10,
+                    top: 12,
+                    left: 12,
                     child: GestureDetector(
                       onTap: () {
                         Provider.of<CartProvider>(context, listen: false).addItem(product);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text('تم إضافة ${product.name} للسلة', textAlign: TextAlign.right),
-                            duration: const Duration(seconds: 1),
+                            duration: const Duration(milliseconds: 1500),
+                            backgroundColor: AppColors.black.withValues(alpha: 0.9),
                             behavior: SnackBarBehavior.floating,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            margin: const EdgeInsets.all(15),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                           ),
                         );
                       },
                       child: Container(
                         padding: const EdgeInsets.all(8),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha: 0.9),
                           shape: BoxShape.circle,
                           boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.1),
-                              blurRadius: 5,
-                            ),
+                            BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 8),
                           ],
                         ),
-                        child: const Icon(CupertinoIcons.add, size: 20, color: AppColors.primary),
+                        child: const Icon(CupertinoIcons.add, size: 20, color: AppColors.black),
                       ),
                     ),
                   ),
@@ -92,20 +94,20 @@ class ProductCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(14.0),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
                     product.name,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: AppColors.textPrimary),
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16, color: AppColors.textPrimary, letterSpacing: -0.5),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 6),
                   Text(
                     '${product.price} ر.س',
-                    style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.bold, fontSize: 14),
+                    style: const TextStyle(color: AppColors.primaryBlue, fontWeight: FontWeight.w800, fontSize: 14),
                   ),
                 ],
               ),

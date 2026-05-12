@@ -1,5 +1,8 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../../core/theme/colors.dart';
+import '../../providers/navigation_provider.dart';
 import '../home/home_screen.dart';
 import '../orders/orders_screen.dart';
 import '../profile/profile_screen.dart';
@@ -12,8 +15,6 @@ class MainNavigationScreen extends StatefulWidget {
 }
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
-  int _currentIndex = 2; // Default to Home (rightmost in Arabic layout)
-
   final List<Widget> _pages = [
     const ProfileScreen(),
     const OrdersScreen(),
@@ -22,45 +23,51 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final navProvider = Provider.of<NavigationProvider>(context);
+
     return Scaffold(
       body: IndexedStack(
-        index: _currentIndex,
+        index: navProvider.currentIndex,
         children: _pages,
       ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
+          color: AppColors.surface,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withOpacity(0.04),
               blurRadius: 20,
               offset: const Offset(0, -5),
             ),
           ],
         ),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (index) {
-            setState(() {
-              _currentIndex = index;
-            });
-          },
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(CupertinoIcons.person),
-              activeIcon: Icon(CupertinoIcons.person_solid),
-              label: 'حسابي',
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            child: BottomNavigationBar(
+              currentIndex: navProvider.currentIndex,
+              onTap: (index) => navProvider.setIndex(index),
+              backgroundColor: Colors.transparent,
+              elevation: 0,
+              items: const [
+                BottomNavigationBarItem(
+                  icon: Icon(CupertinoIcons.person),
+                  activeIcon: Icon(CupertinoIcons.person_fill),
+                  label: 'حسابي',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(CupertinoIcons.square_list),
+                  activeIcon: Icon(CupertinoIcons.square_list_fill),
+                  label: 'طلباتي',
+                ),
+                BottomNavigationBarItem(
+                  icon: Icon(CupertinoIcons.bag),
+                  activeIcon: Icon(CupertinoIcons.bag_fill),
+                  label: 'المتجر',
+                ),
+              ],
             ),
-            BottomNavigationBarItem(
-              icon: Icon(CupertinoIcons.cube_box),
-              activeIcon: Icon(CupertinoIcons.cube_box_fill),
-              label: 'طلباتي',
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(CupertinoIcons.bag),
-              activeIcon: Icon(CupertinoIcons.bag_fill),
-              label: 'المتجر',
-            ),
-          ],
+          ),
         ),
       ),
     );

@@ -22,57 +22,32 @@ class _ProfileScreenState extends State<ProfileScreen> {
       backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('الإعدادات'),
-        centerTitle: true,
       ),
       body: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
         child: Column(
           children: [
-            const SizedBox(height: 20),
+            const SizedBox(height: 25),
             // User Profile Header
-            _buildSection([
-              ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                leading: const Icon(CupertinoIcons.chevron_left, color: AppColors.textSecondary, size: 18),
-                title: Text(
-                  user?.displayName ?? 'اسم المستخدم',
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
-                  textAlign: TextAlign.right,
-                ),
-                subtitle: Text(
-                  user?.email ?? 'البريد الإلكتروني',
-                  style: const TextStyle(color: AppColors.textSecondary),
-                  textAlign: TextAlign.right,
-                ),
-                trailing: CircleAvatar(
-                  radius: 35,
-                  backgroundColor: AppColors.lightGray,
-                  child: Text(
-                    (user?.displayName != null && user!.displayName!.isNotEmpty)
-                        ? user.displayName![0].toUpperCase()
-                        : 'U',
-                    style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppColors.textPrimary),
-                  ),
-                ),
-              ),
-            ]),
+            _buildProfileHeader(user),
 
-            const SizedBox(height: 30),
+            const SizedBox(height: 35),
 
             // Settings Sections
             _buildSectionTitle('الحساب والخصوصية'),
             _buildSection([
-              _buildSettingsTile(CupertinoIcons.person, 'المعلومات الشخصية', Colors.blue),
+              _buildSettingsTile(CupertinoIcons.person, 'المعلومات الشخصية', AppColors.primaryBlue),
               _buildDivider(),
-              _buildSettingsTile(CupertinoIcons.lock_shield, 'الأمان وكلمة المرور', Colors.green),
+              _buildSettingsTile(CupertinoIcons.lock_shield, 'الأمان وكلمة المرور', AppColors.green),
               _buildDivider(),
-              _buildSettingsTile(CupertinoIcons.location, 'عناوين الشحن', Colors.red),
+              _buildSettingsTile(CupertinoIcons.location, 'عناوين الشحن', AppColors.red),
             ]),
 
             const SizedBox(height: 30),
 
             _buildSectionTitle('عام'),
             _buildSection([
-              _buildSettingsTile(CupertinoIcons.bell, 'التنبيهات', Colors.orange),
+              _buildSettingsTile(CupertinoIcons.bell, 'التنبيهات', AppColors.orange),
               _buildDivider(),
               _buildSettingsTile(CupertinoIcons.creditcard, 'طرق الدفع', Colors.indigo),
               _buildDivider(),
@@ -85,7 +60,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             _buildSection([
               _buildSettingsTile(CupertinoIcons.question_circle, 'مركز المساعدة', Colors.purple),
               _buildDivider(),
-              _buildSettingsTile(CupertinoIcons.info_circle, 'عن التطبيق', Colors.grey),
+              _buildSettingsTile(CupertinoIcons.info_circle, 'عن التطبيق', AppColors.secondaryGray),
             ]),
 
             const SizedBox(height: 40),
@@ -95,33 +70,86 @@ class _ProfileScreenState extends State<ProfileScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: SizedBox(
                 width: double.infinity,
-                child: ElevatedButton(
+                child: OutlinedButton(
                   onPressed: () => _handleLogout(context),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
+                  style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.red,
                     side: const BorderSide(color: AppColors.red, width: 1),
-                    elevation: 0,
                   ),
-                  child: const Text('تسجيل الخروج', style: TextStyle(fontWeight: FontWeight.bold)),
+                  child: const Text('تسجيل الخروج', style: TextStyle(fontWeight: FontWeight.w700)),
                 ),
               ),
             ),
-            const SizedBox(height: 60),
+            const SizedBox(height: 100),
           ],
         ),
       ),
     );
   }
 
+  Widget _buildProfileHeader(dynamic user) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 20, offset: const Offset(0, 8)),
+        ],
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Text(
+                  user?.displayName ?? 'مستخدم آبل',
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 20, letterSpacing: -0.5),
+                  textAlign: TextAlign.right,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  user?.email ?? 'لا يوجد بريد إلكتروني',
+                  style: const TextStyle(color: AppColors.textSecondary, fontSize: 14, fontWeight: FontWeight.w500),
+                  textAlign: TextAlign.right,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 20),
+          Container(
+            width: 70,
+            height: 70,
+            decoration: BoxDecoration(
+              color: AppColors.background,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.divider.withOpacity(0.5)),
+            ),
+            child: Center(
+              child: Text(
+                (user?.displayName != null && user!.displayName!.isNotEmpty)
+                    ? user.displayName![0].toUpperCase()
+                    : 'U',
+                style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.black),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildSectionTitle(String title) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 25, 10),
+      padding: const EdgeInsets.fromLTRB(20, 0, 25, 12),
       child: Align(
         alignment: Alignment.centerRight,
         child: Text(
           title,
-          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.textSecondary),
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textSecondary, letterSpacing: 0.5),
         ),
       ),
     );
@@ -131,14 +159,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(24),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 5),
-          ),
+          BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 15, offset: const Offset(0, 5)),
         ],
       ),
       child: Column(children: children),
@@ -147,21 +171,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildSettingsTile(IconData icon, String title, Color iconBg) {
     return ListTile(
-      dense: true,
       onTap: () {},
-      leading: const Icon(CupertinoIcons.chevron_left, size: 14, color: AppColors.textSecondary),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      leading: const Icon(CupertinoIcons.chevron_left, size: 16, color: AppColors.textTertiary),
       title: Text(
         title,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
         textAlign: TextAlign.right,
       ),
       trailing: Container(
-        padding: const EdgeInsets.all(6),
+        padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: iconBg,
-          borderRadius: BorderRadius.circular(8),
+          color: iconBg.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(12),
         ),
-        child: Icon(icon, color: Colors.white, size: 18),
+        child: Icon(icon, color: iconBg, size: 20),
       ),
     );
   }
@@ -189,12 +213,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
     if (confirmed == true) {
       await _authService.signOut();
-      if (mounted) {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => const LoginScreen()),
-          (route) => false,
-        );
-      }
+      if (!context.mounted) return;
+      Navigator.of(context).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (context) => const LoginScreen()),
+        (route) => false,
+      );
     }
   }
 }
