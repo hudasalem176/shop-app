@@ -222,7 +222,7 @@ class _HomeScreenState extends State<HomeScreen> {
         }
 
         if (products.isEmpty)
-          return SliverToBoxAdapter(child: _buildDummyGrid());
+          return _buildDummyGrid();
 
         return SliverPadding(
           padding: const EdgeInsets.symmetric(horizontal: 20),

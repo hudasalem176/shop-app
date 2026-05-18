@@ -24,13 +24,25 @@ class OrdersScreen extends StatelessWidget {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CupertinoActivityIndicator());
           }
+          if (snapshot.hasError) {
+            return Center(
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: Text(
+                  'حدث خطأ: ${snapshot.error}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.red, fontSize: 16),
+                ),
+              ),
+            );
+          }
           if (!snapshot.hasData || snapshot.data!.isEmpty) {
             return _buildEmptyOrders();
           }
 
           final orders = snapshot.data!;
-          final activeOrders = orders.where((o) => o.status != 'تم التوصيل').toList();
-          final previousOrders = orders.where((o) => o.status == 'تم التوصيل').toList();
+          final activeOrders = orders.where((o) => o.status != 'تم التوصيل' && o.status != 'تم الرفض' && o.status != 'مرفوض').toList();
+          final previousOrders = orders.where((o) => o.status == 'تم التوصيل' || o.status == 'تم الرفض' || o.status == 'مرفوض').toList();
 
           return ListView(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 25),
@@ -41,7 +53,7 @@ class OrdersScreen extends StatelessWidget {
                 ...activeOrders.map((order) => _buildOrderItem(
                       context,
                       order: order,
-                      statusColor: AppColors.primaryBlue,
+                      statusColor: _getStatusColor(order.status),
                     )),
               ],
               if (previousOrders.isNotEmpty) ...[
@@ -50,7 +62,7 @@ class OrdersScreen extends StatelessWidget {
                 ...previousOrders.map((order) => _buildOrderItem(
                       context,
                       order: order,
-                      statusColor: AppColors.green,
+                      statusColor: _getStatusColor(order.status),
                     )),
               ],
             ],
@@ -196,5 +208,23 @@ class OrdersScreen extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Color _getStatusColor(String status) {
+    switch (status) {
+      case 'تم التوصيل':
+        return AppColors.green;
+      case 'تم الرفض':
+      case 'مرفوض':
+        return AppColors.red;
+      case 'تم الشحن':
+        return AppColors.info;
+      case 'تم القبول':
+      case 'مقبول':
+        return AppColors.primaryBlue;
+      case 'قيد التجهيز':
+      default:
+        return AppColors.orange;
+    }
   }
 }

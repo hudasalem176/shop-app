@@ -33,10 +33,22 @@ class OrderService {
 
     return _ordersCollection
         .where('userId', isEqualTo: user.uid)
-        .orderBy('date', descending: true)
         .snapshots()
         .map((snapshot) {
-      return snapshot.docs.map((doc) => OrderModel.fromFirestore(doc)).toList();
+      final orders = snapshot.docs.map((doc) => OrderModel.fromFirestore(doc)).toList();
+      // Sort in memory by date descending to avoid Firestore composite index requirement
+      orders.sort((a, b) => b.date.compareTo(a.date));
+      return orders;
+    });
+  }
+
+
+  // Get single order stream
+  Stream<OrderModel?> getOrderStream(String orderId) {
+    return _ordersCollection.doc(orderId).snapshots().map((doc) {
+      if (!doc.exists) return null;
+      return OrderModel.fromFirestore(doc);
     });
   }
 }
+

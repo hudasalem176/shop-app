@@ -13,7 +13,7 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  final _formKey = GlobalKey<FormState>(); // إضافة مفتاح للتحقق من الحقول
+  final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _isPasswordVisible = false;
@@ -30,18 +30,10 @@ class _LoginScreenState extends State<LoginScreen> {
         _passwordController.text.trim(),
       );
       if (mounted) {
-        // انتقال سلس مع تلاشي (Fade Transition)
         Navigator.of(context).pushReplacement(
           PageRouteBuilder(
-            pageBuilder:
-                (context, animation, secondaryAnimation) =>
-                    const MainNavigationScreen(),
-            transitionsBuilder: (
-              context,
-              animation,
-              secondaryAnimation,
-              child,
-            ) {
+            pageBuilder: (context, animation, secondaryAnimation) => const MainNavigationScreen(),
+            transitionsBuilder: (context, animation, secondaryAnimation, child) {
               return FadeTransition(opacity: animation, child: child);
             },
           ),
@@ -81,12 +73,12 @@ class _LoginScreenState extends State<LoginScreen> {
         content: Text(
           message,
           textAlign: TextAlign.right,
-          style: const TextStyle(fontFamily: 'Tajawal'),
+          style: const TextStyle(fontFamily: 'Tajawal', fontWeight: FontWeight.w600),
         ),
-        backgroundColor: Colors.redAccent,
+        backgroundColor: AppColors.red,
         behavior: SnackBarBehavior.floating,
         margin: const EdgeInsets.all(20),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
     );
   }
@@ -94,66 +86,121 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.white,
+      backgroundColor: AppColors.background,
       body: Stack(
-        // استخدام Stack لإضافة خلفية جمالية خفيفة
         children: [
-          _buildBackgroundDecoration(),
+          // Background Gradient Circles
+          Positioned(
+            top: -150,
+            left: -100,
+            child: Container(
+              width: 300,
+              height: 300,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.primaryBlue.withValues(alpha: 0.15),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: -150,
+            right: -100,
+            child: Container(
+              width: 350,
+              height: 350,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.primaryBlue.withValues(alpha: 0.08),
+              ),
+            ),
+          ),
+          
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 30.0),
+                padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 30.0),
                 child: Form(
                   key: _formKey,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.apple, size: 80, color: AppColors.black),
-                      const SizedBox(height: 20),
+                      // Apple Logo in Premium Container
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          color: AppColors.surface,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.04),
+                              blurRadius: 20,
+                              offset: const Offset(0, 8),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(Icons.apple, size: 60, color: AppColors.black),
+                      ),
+                      const SizedBox(height: 24),
                       const Text(
                         'تسجيل الدخول',
                         style: TextStyle(
                           fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.black,
+                          fontWeight: FontWeight.w900,
+                          color: AppColors.textPrimary,
                         ),
                       ),
                       const SizedBox(height: 8),
                       const Text(
-                        'مرحباً بك مجدداً في متجرنا',
-                        style: TextStyle(fontSize: 15, color: Colors.grey),
+                        'مرحباً بك مجدداً في متجرنا المميز',
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                      const SizedBox(height: 50),
+                      const SizedBox(height: 40),
 
+                      // Email input
                       _buildTextField(
                         controller: _emailController,
                         hint: 'البريد الإلكتروني',
                         icon: CupertinoIcons.mail,
-                        validator:
-                            (value) =>
-                                value!.contains('@')
-                                    ? null
-                                    : 'يرجى إدخال بريد إلكتروني صحيح',
+                        keyboardType: TextInputType.emailAddress,
+                        validator: (value) {
+                          if (value == null || value.trim().isEmpty) {
+                            return 'يرجى إدخال البريد الإلكتروني';
+                          }
+                          if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value.trim())) {
+                            return 'يرجى إدخال بريد إلكتروني صحيح';
+                          }
+                          return null;
+                        },
                       ),
                       const SizedBox(height: 18),
+                      
+                      // Password input
                       _buildTextField(
                         controller: _passwordController,
                         hint: 'كلمة المرور',
                         icon: CupertinoIcons.lock,
                         isPassword: true,
                         isPasswordVisible: _isPasswordVisible,
-                        onTogglePassword:
-                            () => setState(
-                              () => _isPasswordVisible = !_isPasswordVisible,
-                            ),
-                        validator:
-                            (value) =>
-                                value!.length < 6
-                                    ? 'كلمة المرور قصيرة جداً'
-                                    : null,
+                        onTogglePassword: () => setState(() => _isPasswordVisible = !_isPasswordVisible),
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return 'يرجى إدخال كلمة المرور';
+                          }
+                          if (value.length < 6) {
+                            return 'كلمة المرور يجب ألا تقل عن 6 أحرف';
+                          }
+                          return null;
+                        },
                       ),
 
+                      const SizedBox(height: 12),
+                      
+                      // Forgot password redirect
                       Align(
                         alignment: Alignment.centerLeft,
                         child: TextButton(
@@ -162,25 +209,39 @@ class _LoginScreenState extends State<LoginScreen> {
                             'نسيت كلمة المرور؟',
                             style: TextStyle(
                               color: AppColors.primaryBlue,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 14,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(height: 30),
+                      const SizedBox(height: 20),
 
+                      // Sign In Button
                       _buildLoginButton(),
-
-                      const SizedBox(height: 20),
-                      const Text(
-                        'أو سجل الدخول عبر',
-                        style: TextStyle(color: Colors.grey, fontSize: 13),
+                      const SizedBox(height: 24),
+                      
+                      // Divider
+                      Row(
+                        children: [
+                          Expanded(child: Divider(color: AppColors.divider.withValues(alpha: 0.6), thickness: 1)),
+                          const Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 16),
+                            child: Text(
+                              'أو سجل الدخول عبر',
+                              style: TextStyle(color: AppColors.textSecondary, fontSize: 13, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          Expanded(child: Divider(color: AppColors.divider.withValues(alpha: 0.6), thickness: 1)),
+                        ],
                       ),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 24),
+                      
+                      // Google Sign In Button
                       _buildGoogleLoginButton(),
-
-                      const SizedBox(height: 30),
+                      const SizedBox(height: 35),
+                      
+                      // Sign Up Redirect
                       _buildRegisterRedirection(),
                     ],
                   ),
@@ -193,18 +254,6 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  // خلفية ديكورية بسيطة (اختياري)
-  Widget _buildBackgroundDecoration() {
-    return Positioned(
-      top: -100,
-      right: -100,
-      child: CircleAvatar(
-        radius: 150,
-        backgroundColor: AppColors.primaryBlue.withOpacity(0.05),
-      ),
-    );
-  }
-
   Widget _buildTextField({
     required TextEditingController controller,
     required String hint,
@@ -212,46 +261,65 @@ class _LoginScreenState extends State<LoginScreen> {
     bool isPassword = false,
     bool isPasswordVisible = false,
     VoidCallback? onTogglePassword,
+    TextInputType keyboardType = TextInputType.text,
     String? Function(String?)? validator,
   }) {
-    return TextFormField(
-      controller: controller,
-      obscureText: isPassword && !isPasswordVisible,
-      textAlign: TextAlign.right,
-      validator: validator,
-      decoration: InputDecoration(
-        hintText: hint,
-        hintStyle: const TextStyle(color: Colors.grey, fontSize: 14),
-        filled: true,
-        fillColor: const Color(0xFFF5F7F9),
-        prefixIcon:
-            isPassword
-                ? IconButton(
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.02),
+            blurRadius: 15,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: TextFormField(
+        controller: controller,
+        obscureText: isPassword && !isPasswordVisible,
+        textAlign: TextAlign.right,
+        keyboardType: keyboardType,
+        validator: validator,
+        style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: const TextStyle(color: AppColors.textTertiary, fontSize: 14, fontWeight: FontWeight.w500),
+          filled: true,
+          fillColor: Colors.transparent,
+          prefixIcon: isPassword
+              ? IconButton(
                   icon: Icon(
-                    isPasswordVisible
-                        ? CupertinoIcons.eye
-                        : CupertinoIcons.eye_slash,
-                    size: 18,
+                    isPasswordVisible ? CupertinoIcons.eye : CupertinoIcons.eye_slash,
+                    size: 20,
+                    color: AppColors.textSecondary,
                   ),
                   onPressed: onTogglePassword,
                 )
-                : null,
-        suffixIcon: Icon(
-          icon,
-          color: AppColors.primaryBlue.withOpacity(0.7),
-          size: 20,
-        ),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(15),
-          borderSide: const BorderSide(color: AppColors.primaryBlue, width: 1),
-        ),
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 20,
-          vertical: 18,
+              : null,
+          suffixIcon: Icon(
+            icon,
+            color: AppColors.primaryBlue.withValues(alpha: 0.8),
+            size: 20,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(20),
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(20),
+            borderSide: const BorderSide(color: AppColors.primaryBlue, width: 1.5),
+          ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(20),
+            borderSide: const BorderSide(color: AppColors.red, width: 1.5),
+          ),
+          focusedErrorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(20),
+            borderSide: const BorderSide(color: AppColors.red, width: 1.5),
+          ),
+          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
         ),
       ),
     );
@@ -261,23 +329,36 @@ class _LoginScreenState extends State<LoginScreen> {
     return SizedBox(
       width: double.infinity,
       height: 56,
-      child: ElevatedButton(
-        onPressed: _isLoading ? null : _login,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.black,
-          foregroundColor: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          gradient: AppColors.primaryGradient,
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.primaryBlue.withValues(alpha: 0.3),
+              blurRadius: 20,
+              offset: const Offset(0, 8),
+            ),
+          ],
         ),
-        child:
-            _isLoading
-                ? const CupertinoActivityIndicator(color: Colors.white)
-                : const Text(
+        child: ElevatedButton(
+          onPressed: _isLoading ? null : _login,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.transparent,
+            foregroundColor: Colors.white,
+            shadowColor: Colors.transparent,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+          ),
+          child: _isLoading
+              ? const CupertinoActivityIndicator(color: Colors.white)
+              : const Text(
                   'دخول',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
                 ),
+        ),
       ),
     );
   }
@@ -289,9 +370,11 @@ class _LoginScreenState extends State<LoginScreen> {
       child: OutlinedButton(
         onPressed: _isLoading ? null : _loginWithGoogle,
         style: OutlinedButton.styleFrom(
-          side: const BorderSide(color: Color(0xFFE0E0E0)),
+          backgroundColor: AppColors.surface,
+          side: BorderSide(color: AppColors.divider.withValues(alpha: 0.5)),
+          elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(20),
           ),
         ),
         child: Row(
@@ -310,9 +393,9 @@ class _LoginScreenState extends State<LoginScreen> {
             const Text(
               'تسجيل الدخول عبر Google',
               style: TextStyle(
-                color: AppColors.black,
+                color: AppColors.textPrimary,
                 fontSize: 15,
-                fontWeight: FontWeight.w600,
+                fontWeight: FontWeight.w700,
               ),
             ),
           ],
@@ -334,12 +417,16 @@ class _LoginScreenState extends State<LoginScreen> {
           child: const Text(
             'إنشاء حساب جديد',
             style: TextStyle(
-              fontWeight: FontWeight.bold,
+              fontWeight: FontWeight.w800,
               color: AppColors.primaryBlue,
+              fontSize: 14,
             ),
           ),
         ),
-        const Text(' ليس لديك حساب؟ ', style: TextStyle(color: Colors.grey)),
+        const Text(
+          ' ليس لديك حساب؟ ',
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 14, fontWeight: FontWeight.w500),
+        ),
       ],
     );
   }
